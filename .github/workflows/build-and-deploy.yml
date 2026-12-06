@@ -14,14 +14,23 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - name: Setup Vim
-        uses: thinca/action-setup-vim@v3
-        with:
-          vim_version: 'v9.2.1286'
-          vim_type: 'Vim'
-
       - name: Checkout
         uses: actions/checkout@v7
+
+      # The same clone of ViAI gives the help and the ViAI that makes the
+      # HTML.  CFLAGS is left to configure, "-g -O2": making the HTML takes
+      # much longer than the build.
+      - name: Build ViAI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libncurses-dev
+          make viai/runtime/doc
+          cd viai
+          ./configure --prefix="$HOME/viai" \
+              --enable-gui=no --without-x --disable-nls
+          make -j"$(nproc)"
+          make install
+          echo "$HOME/viai/bin" >> "$GITHUB_PATH"
 
       #
       # Generate HTML from Vim documents and upload it as an artifact.
@@ -29,7 +38,7 @@ jobs:
 
       - name: Generate new HTML documents
         run: |
-          make html
+          make html VIMPROG=viai
 
       - name: Check commit IDs
         id: commitid
