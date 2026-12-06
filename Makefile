@@ -3,6 +3,8 @@
 JEKYLL_WORKDIR=target/jekyll-work
 JEKYLL_OUTDIR=target/_site
 
+VIMPROG = vim
+
 all:
 	$(MAKE) html
 	$(MAKE) jekyl-build-by-docker
@@ -12,7 +14,7 @@ html-prepare: viai/runtime/doc target/html/doc
 	cp viai/runtime/doc/*.txt target/html/doc
 
 html: html-prepare
-	-cd target/html/doc ; vim -eu ../../../tools/buildhtml.vim -c "qall!"
+	-cd target/html/doc ; $(VIMPROG) -eu ../../../tools/buildhtml.vim -c "qall!"
 
 viai/runtime/doc:
 	git clone --depth=1 https://github.com/viai-editor/viai.git
